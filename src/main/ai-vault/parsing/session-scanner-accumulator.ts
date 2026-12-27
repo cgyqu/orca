@@ -165,6 +165,9 @@ export function finalizeSession(
       platform,
       codexHome: options.codexHome
     }),
+    ...(accumulator.sessionOrigin && accumulator.sessionOrigin !== 'main'
+      ? { subagentSource: accumulator.sessionOrigin }
+      : {}),
     subagent: null
   }
 }
