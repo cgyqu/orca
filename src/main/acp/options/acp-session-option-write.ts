@@ -1,4 +1,4 @@
-import { isAgentSessionInteractionMode } from '#shared/agent-session/options/permissions/agent-session-interaction-mode'
+﻿import { isAgentSessionInteractionMode } from '#shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type { AgentSessionExecutionOptions } from '#shared/agent-session/options/protocol/agent-session-execution-options'
 import { acpSelectByCategory } from './acp-select-choices'
 import { abortSignalReason } from '../../../shared/concurrency/abort-signal-reason'
@@ -110,7 +110,7 @@ export function needsAcpInteractionMode(options: AcpStructuredOptions, value: st
 export async function applyAcpSessionOption(
   session: {
     spec: { agent: string }
-    connection: Pick<AcpStructuredConnection, 'setConfigOption' | 'setModel' | 'prompt' | 'setMode'>
+    connection: Pick<AcpStructuredConnection, 'setConfigOption' | 'setModel'| 'setMode' | 'prompt'>
     options: AcpStructuredOptions
     syncResumeCursor?: () => void
   },
