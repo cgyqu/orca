@@ -44,6 +44,11 @@ export class PtyOutputIngestionPart implements PtyOutputIngestion {
       // A new process can print before its spawn reply arrives.
       pruning().resetStateLeftByExitedProcess(ptyId)
     }
+    // A later history overlay can include the very bytes we are about to write.
+    const screen = screens.headlessRetention.attachScreens.get(ptyId)
+    if (screen) {
+      screens.seedHeadlessTerminal(ptyId, screen)
+    }
     const outputSequence = output.outputSequences.advance(ptyId, sequenceChars)
     output.scanProviderModeTrackers(ptyId, data)
     const { cwd, cwdChanged } = records.terminalCwds.recordOutput(ptyId, data)
@@ -65,12 +70,17 @@ export class PtyOutputIngestionPart implements PtyOutputIngestion {
     })
     this.chunkTails.record(ptyId, data, at)
     this.applyTitlesAndStatus(ptyId, statusChunk, titleScan, previousTitleTail)
-    output.terminalStreamConsumers.publish(ptyId, data, () => ({
-      seq: outputSequence,
-      rawLength: sequenceChars,
-      ...(transformed ? { transformed: true } : {}),
-      ...(cwdChanged && cwd !== null ? { cwd } : {})
-    }))
+    output.terminalStreamConsumers.publish(
+      ptyId,
+      data,
+      () => ({
+        seq: outputSequence,
+        rawLength: sequenceChars,
+        ...(transformed ? { transformed: true } : {}),
+        ...(cwdChanged && cwd !== null ? { cwd } : {})
+      }),
+      escapeTail
+    )
     return outputSequence
   }
 
